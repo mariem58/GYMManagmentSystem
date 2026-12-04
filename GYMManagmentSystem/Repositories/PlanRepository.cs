@@ -1,16 +1,21 @@
 ﻿using GYMManagmentSystem.Context;
+using GYMManagmentSystem.Entities;
 using GYMManagmentSystem.Repoditeris.Contract;
 using Microsoft.EntityFrameworkCore;
 
 namespace GYMManagmentSystem.Repositries
 {
-    public class PlanRepositery:IPlanRepository
+    public class PlanRepositery : IPlanRepository
     {
-        private GymDbContext dbContext=new GymDbContext();
+        private GymDbContext dbContext = new GymDbContext();
 
-        public async Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<Plan>> GetPlansAsync(
+            CancellationToken ct = default)
         {
-            var plans=await dbContext.Plans.AsNoTracking(ct);
+            var plans = await dbContext.Plans
+                .AsNoTracking()
+                .ToListAsync(ct);
+
             return plans;
         }
     }
