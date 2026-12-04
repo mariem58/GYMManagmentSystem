@@ -7,6 +7,8 @@
         public int DurationDays { get; set; }
         public decimal Price { get; set; }
         public bool isActive { get; set; }
+        public ICollection<Membership> PlanSubscriptions { get; set; } = default!;
+       
 
     }
 }

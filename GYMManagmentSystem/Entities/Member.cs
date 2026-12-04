@@ -6,5 +6,7 @@ namespace GYMManagmentSystem.Entities
     {
         
         public string? Photo { get; set; }
+
+        public ICollection<Membership> Membersubscriptions { get; set; } = default!;
     }
 }
