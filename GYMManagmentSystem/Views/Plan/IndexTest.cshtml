@@ -1,0 +1,20 @@
+﻿@using GYMManagmentSystem.Entities
+@model IEnumerable<Plan>
+@{
+    string pageTitle = "Route Academy";
+    int age = 23;
+}
+<!Doctype html>
+<html>
+    <head>
+        <title>@pageTitle</title>
+    </head>
+    <body>
+        <h1>Welcome To Route Academy</h1>
+        <h2>Welcome To @pageTitle</h2>
+        @* <h2>Welcome To @Model.id</h2> *@
+     <p>My age= @(age+1)</p>
+     <a asp-controller="Home" asp-action="Index"></a>
+     <a asp-controller="Product" asp-action="Delete" asp-route-id="5"></a>
+    </body>
+</html>
