@@ -20,7 +20,7 @@ namespace GYMManagmentSystem.Repositries
             return await _dbContext.Plans.FindAsync([id], ct);
         }
 
-        public async Task<IEnumerable<Plan>> GetAllAsync(
+        public async Task<IEnumerable<Plan>> GetPlansAsync(
             CancellationToken ct = default)
         {
             var plans = await _dbContext.Plans
