@@ -29,5 +29,19 @@ namespace GYMManagmentSystem.Repositries
 
             return plans;
         }
+
+        public async Task<int> UpdateAsync(CancellationToken ct = default)
+        {
+            try
+            {
+
+           return await _dbContext.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                Console.WriteLine(ex);
+                return 0;
+            }
+        }
     }
 }
