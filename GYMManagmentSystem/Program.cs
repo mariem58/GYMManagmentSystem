@@ -1,3 +1,10 @@
+using GYMManagmentSystem.Context;
+using GYMManagmentSystem.Repoditeris.Contract;
+using GYMManagmentSystem.Repositories;
+using GYMManagmentSystem.Repositries;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
 namespace GYMManagmentSystem
 {
     public class Program
@@ -8,7 +15,11 @@ namespace GYMManagmentSystem
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<IPlanRepository,PlanRepositery>();
+            builder.Services.AddDbContext<GymDbContext>(Options =>
+            Options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            builder.Services.AddScoped<IMembershipRepository, MembershipsRepository>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

@@ -7,12 +7,23 @@ namespace GYMManagmentSystem.Repositries
 {
     public class PlanRepositery : IPlanRepository
     {
-        private GymDbContext dbContext = new GymDbContext();
+        private readonly GymDbContext _dbContext;
 
-        public async Task<IEnumerable<Plan>> GetPlansAsync(
+        //private GymDbContext dbContext = new GymDbContext();
+        public PlanRepositery(GymDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default)
+        {
+            return await _dbContext.Plans.FindAsync([id], ct);
+        }
+
+        public async Task<IEnumerable<Plan>> GetAllAsync(
             CancellationToken ct = default)
         {
-            var plans = await dbContext.Plans
+            var plans = await _dbContext.Plans
                 .AsNoTracking()
                 .ToListAsync(ct);
 
