@@ -1,6 +1,8 @@
 ﻿using GYMManagmentSystem.Entities;
 using GYMManagmentSystem.Repoditeris.Contract;
 using GYMManagmentSystem.Repositries;
+using GYMManagmentSystem.Services;
+using GYMManagmentSystem.Services.Contract;
 using GYMManagmentSystem.ViewModels.PlanViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,28 +10,17 @@ namespace GYMManagmentSystem.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository _planRepository;
-        private readonly IMembershipRepository _membershipRepository;
+        private readonly IPlanService _planService;
 
-        public PlanController(IPlanRepository planRepository,IMembershipRepository membershipRepository)
+        public PlanController(IPlanService planService)
         {
-            _planRepository = planRepository;
-            _membershipRepository = membershipRepository;
+
+            _planService = planService;
         }
 
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var plans = await _planRepository.GetPlansAsync(ct);
-            var plansViewModel = plans.Select(p => new PlanViewModel()
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                DurationDays = p.DurationDays,
-                IsActive = p.isActive
-                
-            });
+            var plansViewModel = await _planService.GetAllPlansAsync();
 
             return View(plansViewModel);
         }
@@ -37,35 +28,21 @@ namespace GYMManagmentSystem.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-
-            if (plan is null)
+            var viewModel = await _planService.getPlanToUpdateAsync(id);
+            if (viewModel == null)
             {
-                return NotFound();
-            }
-
-            if (!plan.isActive)
-            {
-                TempData["ErrorMessage"] = "Inactive plans cannot be edited.";
+                TempData["ErrorMessage"] = "This Plan Cannot be updated";
                 return RedirectToAction(nameof(Index));
             }
-
-            var viewModel = new UpdatePlanViewModel
-            {
-                Id = plan.Id,
-                PlanName = plan.Name,
-                Description = plan.Description,
-                Price = plan.Price,
-                DurationDays = plan.DurationDays
-            };
 
             return View(viewModel);
         }
 
 
-        [HttpPost]
+
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] int id,
             UpdatePlanViewModel updatedPlan,
             CancellationToken ct)
         {
@@ -74,33 +51,12 @@ namespace GYMManagmentSystem.Controllers
                 return View(updatedPlan);
             }
 
-            var plan = await _planRepository.GetByIdAsync(
-                updatedPlan.Id, ct);
 
-            if (plan is null)
-            {
-                return NotFound();
-            }
-
-            if (!plan.isActive)
-            {
-                TempData["ErrorMessage"] =
-                    "Inactive plans cannot be edited.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            plan.Price = updatedPlan.Price;
-            plan.Description = updatedPlan.Description;
-            plan.DurationDays = updatedPlan.DurationDays;
-            plan.UpdatedAt = DateTime.Now;
-
-            var result = await _planRepository.UpdateAsync(ct) > 0;
-
+            var result = await _planService.UpdatePlanAsync(id, updatedPlan, ct);
             if (result)
             {
                 TempData["SuccessMessage"] =
-                    "Plan updated successfully.";
+                    "Plan updated succesfully.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -112,19 +68,21 @@ namespace GYMManagmentSystem.Controllers
             return View(updatedPlan);
         }
 
+        [ValidateAntiForgeryToken] //
+        [HttpPost]
+        public async Task<IActionResult> ToggleStatus(int id,CancellationToken ct)
+        {
+            var result =await _planService.ToggleActivationAsync(id);
+            if (result)
+                TempData["SuccessMessage"] = "Plan Activity Changes";
+            else
+                TempData["ErrorMessage"] = "Plan can not Change Activity";
+
+            return RedirectToAction(nameof(Index));
+         
+        }
 
 
-        //[HttpGet]
-        //public async Task<IActionResult> Edit(int id, CancellationToken ct)
-        //{
-        //    var plan = await _planRepository.GetByIdAsync(id, ct);
-
-        //    if (plan == null)
-        //    {
-        //        return NotFound();
-        //    }
-
-        //    return View("Edit", plan);
-        //}
     }
+     
 }
