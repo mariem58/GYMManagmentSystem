@@ -1,6 +1,7 @@
 ﻿using GYMManagmentSystem.Entities;
 using GYMManagmentSystem.Repoditeris.Contract;
 using GYMManagmentSystem.Repositries;
+using GYMManagmentSystem.ViewModels.PlanViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GYMManagmentSystem.Controllers
@@ -18,65 +19,136 @@ namespace GYMManagmentSystem.Controllers
 
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var plan = await _planRepository.GetPlansAsync(ct);
+            var plans = await _planRepository.GetPlansAsync(ct);
+            var plansViewModel = plans.Select(p => new PlanViewModel()
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Description = p.Description,
+                Price = p.Price,
+                DurationDays = p.DurationDays,
+                IsActive = p.isActive
+                
+            });
 
-            return View(plan);
+            return View(plansViewModel);
         }
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
             var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan is null || !plan.isActive)
+
+            if (plan is null)
             {
-                TempData["ErrorMessage"] = "This Plan cannot be update becase it not active";
+                return NotFound();
+            }
+
+            if (!plan.isActive)
+            {
+                TempData["ErrorMessage"] = "Inactive plans cannot be edited.";
                 return RedirectToAction(nameof(Index));
             }
-            var hasActiveMemberships = await _membershipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-            if (hasActiveMemberships)
+
+            var memberships = await _membershipRepository.GetAllAsync(ct);
+
+            var matchedMemberships = memberships
+                .Where(m => m.PlanId == id
+                    && m.StartDate <= DateTime.Now
+                    && m.EndDate > DateTime.Now)
+                .ToList();
+
+            if (matchedMemberships.Any())
             {
-                TempData["ErrorMessage"] = "This Plan cannot be edit becase it has  active Membership";
+                foreach (var membership in matchedMemberships)
+                {
+                    Console.WriteLine($"Membership ID: {membership.Id}");
+                    Console.WriteLine($"Plan ID: {membership.PlanId}");
+                    Console.WriteLine($"Member ID: {membership.MemberId}");
+                    Console.WriteLine($"Start Date: {membership.StartDate}");
+                    Console.WriteLine($"End Date: {membership.EndDate}");
+                }
+
+                TempData["ErrorMessage"] =
+                    $"Found {matchedMemberships.Count} active memberships.";
+
                 return RedirectToAction(nameof(Index));
             }
-            return View(plan);
+
+            var viewModel = new UpdatePlanViewModel
+            {
+                Id = plan.Id,
+                PlanName = plan.Name,
+                Description = plan.Description,
+                Price = plan.Price,
+                DurationDays = plan.DurationDays
+            };
+
+            return View(viewModel);
         }
-
-        [HttpPost]  //server side 
-        public async Task<IActionResult> Edit([FromRoute] int id, Plan UpdatedPlan, CancellationToken ct)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            UpdatePlanViewModel updatedPlan,
+            CancellationToken ct)
         {
-            if (!ModelState.IsValid) {
-                return View(UpdatedPlan);
-            } 
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan is null || !plan.isActive)
+            if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "This Plan cannot be update becase it not active";
+                return View(updatedPlan);
+            }
+
+            var plan = await _planRepository.GetByIdAsync(
+                updatedPlan.Id, ct);
+
+            if (plan is null)
+            {
+                return NotFound();
+            }
+
+            if (!plan.isActive)
+            {
+                TempData["ErrorMessage"] =
+                    "Inactive plans cannot be edited.";
+
                 return RedirectToAction(nameof(Index));
             }
-            var hasActiveMemberships = await _membershipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
+
+            var hasActiveMemberships =
+                await _membershipRepository.AnyAsync(
+                    m => m.PlanId == updatedPlan.Id
+                         && m.EndDate > DateTime.Now,
+                    ct);
+
             if (hasActiveMemberships)
             {
-                TempData["ErrorMessage"] = "This Plan cannot be edit becase it has  active Membership";
+                TempData["ErrorMessage"] =
+                    "This plan cannot be edited because it has active memberships.";
+
                 return RedirectToAction(nameof(Index));
             }
 
-            plan.Price = UpdatedPlan.Price;
-            plan.Description = UpdatedPlan.Description;
-            plan.DurationDays = UpdatedPlan.DurationDays;
+            plan.Price = updatedPlan.Price;
+            plan.Description = updatedPlan.Description;
+            plan.DurationDays = updatedPlan.DurationDays;
             plan.UpdatedAt = DateTime.Now;
 
-            var result = await _planRepository.UpdateAsync(ct)>0;
+            var result = await _planRepository.UpdateAsync(ct) > 0;
 
             if (result)
             {
-                TempData["SuccessMessage"] = "Plan Updated Data Successfully";
+                TempData["SuccessMessage"] =
+                    "Plan updated successfully.";
+
                 return RedirectToAction(nameof(Index));
             }
-            else
-            {
-               
-                return View(UpdatedPlan);
-            }
+
+            ModelState.AddModelError(
+                "",
+                "Plan could not be updated.");
+
+            return View(updatedPlan);
         }
+
 
 
 

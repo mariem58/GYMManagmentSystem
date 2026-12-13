@@ -1,5 +1,7 @@
-﻿@using GYMManagmentSystem.Entities
-@model Plan
+﻿
+@using GYMManagmentSystem.ViewModels.PlanViewModels
+
+@model UpdatePlanViewModel
 
 @{
     ViewData["Title"] = "Edit Plan";
@@ -9,17 +11,20 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Edit Plan</h1>
-        <p class="page-sub">Changes apply to new memberships only.</p>
+        <p class="page-sub">
+            Changes apply to new memberships only.
+        </p>
     </div>
 </div>
 
-@*
-
-*@
-<form asp-action="Edit"
-      asp-route-id="@Model.Id"
+<form asp-controller="Plan"
+      asp-action="Edit"
       method="post"
       class="card-r form-card">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
 
     <input type="hidden" asp-for="Id" />
 
@@ -27,14 +32,15 @@
         <div class="form-grid">
 
             <div class="field full">
-                <label asp-for="Name"></label>
+                <label asp-for="PlanName"></label>
 
-                <input asp-for="Name" class="input-r" readonly />
+                <input asp-for="PlanName"
+                       class="input-r"
+                       readonly />
 
                 <div class="field-hint">
                     Plan names can't be changed.
                 </div>
-               
             </div>
 
             <div class="field">
@@ -43,15 +49,14 @@
                 <div class="input-group-r">
                     <input asp-for="Price"
                            type="number"
+                           step="0.01"
                            class="input-r" />
 
                     <span class="addon">EGP</span>
                 </div>
 
                 <span asp-validation-for="Price"
-                      class="text-danger"></span>
-                       <span asp-validation-for="Price"> 
-
+                      class="text-danger">
                 </span>
             </div>
 
@@ -66,11 +71,8 @@
                     <span class="addon">days</span>
                 </div>
 
-
                 <span asp-validation-for="DurationDays"
-                      class="text-danger"></span>
-                       <span asp-validation-for="DurationDays"> 
-
+                      class="text-danger">
                 </span>
             </div>
 
@@ -79,12 +81,11 @@
 
                 <textarea asp-for="Description"
                           class="input-r"
-                          rows="4"></textarea>
+                          rows="4">
+                </textarea>
 
                 <span asp-validation-for="Description"
-                      class="text-danger"></span>
-                       <span asp-validation-for="Description"> 
-
+                      class="text-danger">
                 </span>
             </div>
 
@@ -99,7 +100,8 @@
             Cancel
         </a>
 
-        <button type="submit" class="btn-r btn-primary-r">
+        <button type="submit"
+                class="btn-r btn-primary-r">
             <i class="bi bi-check2"></i>
             Save Plan
         </button>

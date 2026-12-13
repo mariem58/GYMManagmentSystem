@@ -1,4 +1,4 @@
-﻿@model IEnumerable<GYMManagmentSystem.Entities.Plan>
+﻿@model IEnumerable<PlanViewModel>
 @{
     ViewData["Title"] = "Plans Page";
 }
@@ -195,7 +195,7 @@
 
                     @foreach (var plan in Model)
                     {
-                        <div class="card-r plan-card @(plan.isActive ? "" : "InActive")">
+                        <div class="card-r plan-card @(plan.IsActive ? "" : "InActive")">
 
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
 
@@ -203,7 +203,7 @@
                                     @plan.Name
                                 </h2>
 
-                                @if (plan.isActive)
+                                @if (plan.IsActive)
                                 {
                                     <span class="badge-r badge-ok">
                                         Active
@@ -234,7 +234,7 @@
 
                             <div class="card-foot">
 
-                                @if (plan.isActive)
+                                @if (plan.IsActive)
                                 {
                                     <!-- Edit -->
 

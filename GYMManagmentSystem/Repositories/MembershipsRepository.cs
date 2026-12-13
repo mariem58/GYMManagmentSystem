@@ -14,9 +14,21 @@ namespace GYMManagmentSystem.Repositories
         {
             _gymDbContext = gymDbContext;
         }
-        public async Task<bool> AnyAsync(Expression<Func<Membership, bool>> predicate, CancellationToken ct)
+
+        public async Task<bool> AnyAsync(
+            Expression<Func<Membership, bool>> predicate,
+            CancellationToken ct)
         {
-            return await _gymDbContext.Memberships.AnyAsync(predicate,ct);
+            return await _gymDbContext.Memberships
+                .AnyAsync(predicate, ct);
+        }
+
+        public async Task<List<Membership>> GetAllAsync(
+            CancellationToken ct)
+        {
+            return await _gymDbContext.Memberships
+                .AsNoTracking()
+                .ToListAsync(ct);
         }
     }
 }

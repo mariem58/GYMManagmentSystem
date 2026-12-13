@@ -3,7 +3,7 @@ using GYMManagmentSystem.Repoditeris.Contract;
 using GYMManagmentSystem.Repositories;
 using GYMManagmentSystem.Repositries;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+
 
 namespace GYMManagmentSystem
 {
