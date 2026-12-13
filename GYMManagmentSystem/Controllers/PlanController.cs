@@ -50,31 +50,6 @@ namespace GYMManagmentSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var memberships = await _membershipRepository.GetAllAsync(ct);
-
-            var matchedMemberships = memberships
-                .Where(m => m.PlanId == id
-                    && m.StartDate <= DateTime.Now
-                    && m.EndDate > DateTime.Now)
-                .ToList();
-
-            if (matchedMemberships.Any())
-            {
-                foreach (var membership in matchedMemberships)
-                {
-                    Console.WriteLine($"Membership ID: {membership.Id}");
-                    Console.WriteLine($"Plan ID: {membership.PlanId}");
-                    Console.WriteLine($"Member ID: {membership.MemberId}");
-                    Console.WriteLine($"Start Date: {membership.StartDate}");
-                    Console.WriteLine($"End Date: {membership.EndDate}");
-                }
-
-                TempData["ErrorMessage"] =
-                    $"Found {matchedMemberships.Count} active memberships.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
             var viewModel = new UpdatePlanViewModel
             {
                 Id = plan.Id,
@@ -86,6 +61,8 @@ namespace GYMManagmentSystem.Controllers
 
             return View(viewModel);
         }
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -113,20 +90,6 @@ namespace GYMManagmentSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var hasActiveMemberships =
-                await _membershipRepository.AnyAsync(
-                    m => m.PlanId == updatedPlan.Id
-                         && m.EndDate > DateTime.Now,
-                    ct);
-
-            if (hasActiveMemberships)
-            {
-                TempData["ErrorMessage"] =
-                    "This plan cannot be edited because it has active memberships.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
             plan.Price = updatedPlan.Price;
             plan.Description = updatedPlan.Description;
             plan.DurationDays = updatedPlan.DurationDays;
@@ -148,7 +111,6 @@ namespace GYMManagmentSystem.Controllers
 
             return View(updatedPlan);
         }
-
 
 
 
