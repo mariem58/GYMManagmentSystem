@@ -25,6 +25,8 @@ namespace GYMManagmentSystem
             builder.Services.AddScoped<IMembershipRepository, MembershipsRepository>();
             builder.Services.AddScoped<IPlanRepository, PlanRepositery>();
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

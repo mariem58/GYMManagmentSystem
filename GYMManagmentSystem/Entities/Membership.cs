@@ -14,7 +14,7 @@ namespace GYMManagmentSystem.Entities
         public int PlanId { get; set; }
 
         [NotMapped]
-        public string status => StartDate > DateTime.Now ? "Upcomming" : EndDate > DateTime.Now ? "Active" : "Expired"; //computed property
+        public string status => StartDate > DateTime.Now ? "Upcomming" : EndDate > DateTime.UtcNow ? "Active" : "Expired"; //computed property
 
     }
 }

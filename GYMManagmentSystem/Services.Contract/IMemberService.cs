@@ -1,0 +1,10 @@
+﻿using GYMManagmentSystem.ViewModels.MemberViewModels;
+
+namespace GYMManagmentSystem.Services.Contract
+{
+    public interface IMemberService
+    {
+        Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct=default);
+        Task<MemberDetailsViewModel?> GetMemberDetailsWithPlan(int id,DateTime now,CancellationToken ct=default);
+    }
+}
