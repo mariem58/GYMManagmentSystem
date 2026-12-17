@@ -1,5 +1,7 @@
 ﻿using GYMManagmentSystem.Services.Contract;
+using GYMManagmentSystem.ViewModels.MemberViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace GYMManagmentSystem.Controllers
 {
@@ -34,6 +36,23 @@ namespace GYMManagmentSystem.Controllers
             }
 
             return View(memberDetailsToReturn);
+        }
+
+        [HttpGet]
+        public IActionResult Create() => View();
+        [HttpPost]
+        [ValidateAntiForgeryToken]//يمنع ان اى حد من جهه خارجيه يعمل submit
+        public async Task<IActionResult> Create(CreateMemberViewModel model,CancellationToken ct) {
+            if (!ModelState.IsValid)
+                return View(model);
+            var result=await _memberService.CreateMemberAsync(model);
+            if(!result)
+            {
+                ModelState.AddModelError("", "Cannot Create Member");
+                return View(model);
+            }
+            TempData["SuccessMessage"] = "Member Created Successfully";
+            return RedirectToAction(nameof(Index));
         }
     }
 }

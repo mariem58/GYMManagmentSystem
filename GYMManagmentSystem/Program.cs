@@ -1,4 +1,5 @@
 using GYMManagmentSystem.Context;
+using GYMManagmentSystem.Profiles;
 using GYMManagmentSystem.Repoditeris.Contract;
 using GYMManagmentSystem.Repositories;
 using GYMManagmentSystem.Repositries;
@@ -27,6 +28,7 @@ namespace GYMManagmentSystem
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfiles()));
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

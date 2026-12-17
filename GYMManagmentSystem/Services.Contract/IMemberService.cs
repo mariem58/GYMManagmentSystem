@@ -6,5 +6,7 @@ namespace GYMManagmentSystem.Services.Contract
     {
         Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct=default);
         Task<MemberDetailsViewModel?> GetMemberDetailsWithPlan(int id,DateTime now,CancellationToken ct=default);
+
+        Task<bool> CreateMemberAsync(CreateMemberViewModel member,CancellationToken ct=default);
     }
 }

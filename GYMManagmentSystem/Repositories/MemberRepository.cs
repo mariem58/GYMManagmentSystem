@@ -3,6 +3,8 @@ using GYMManagmentSystem.Context;
 using GYMManagmentSystem.Entities;
 using GYMManagmentSystem.Repoditeris.Contract;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
+using System.Linq.Expressions;
 
 namespace GYMManagmentSystem.Repositories
 {
@@ -15,6 +17,7 @@ namespace GYMManagmentSystem.Repositories
             _dbContext = dbContext;
         }
 
+      
         public async Task<IEnumerable<Member>> GetAllMembersAsync(
             CancellationToken ct = default)
         {
@@ -36,6 +39,17 @@ namespace GYMManagmentSystem.Repositories
                     .Take(1))
                 .ThenInclude(ms => ms.Plan)
                 .FirstOrDefaultAsync(m => m.Id == id, ct);
+        }
+
+        public async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
+        {
+            return await _dbContext.Members.AnyAsync(predicate, ct);
+        }
+
+        public async Task<int> AddAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Add(member);
+            return await _dbContext.SaveChangesAsync();
         }
     }
 }

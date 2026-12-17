@@ -1,32 +1,33 @@
 ﻿
+using AutoMapper;
+using GYMManagmentSystem.Entities;
 using GYMManagmentSystem.Repoditeris.Contract;
 using GYMManagmentSystem.Services.Contract;
 using GYMManagmentSystem.ViewModels.MemberViewModels;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace GYMManagmentSystem.Services
 {
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository _memberRepository;
+        private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepository)
+        public MemberService(IMemberRepository memberRepository, IMapper mapper)
         {
             _memberRepository = memberRepository;
+            _mapper = mapper;
         }
+
+
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(
             CancellationToken ct = default)
         {
             var members = await _memberRepository.GetAllMembersAsync(ct);
 
-            return members.Select(x => new MemberViewModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Email = x.Email,
-                Phone = x.Phone,
-                Gender = x.Gender.ToString()
-            });
+            var memberViewModels = _mapper.Map<IEnumerable<MemberViewModel>>(members);
+            return memberViewModels;
         }
 
         public async Task<MemberDetailsViewModel?> GetMemberDetailsWithPlan(
@@ -44,26 +45,23 @@ namespace GYMManagmentSystem.Services
 
             var membership = member.Membersubscriptions.FirstOrDefault();
 
-            var memberDetailsToReturn = new MemberDetailsViewModel
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                Gender = member.Gender.ToString(),
-                DateOfBirth = member.DateOfBirth.ToShortDateString(),
 
-                Address = $"{member.Address.BuildingNumber} - {member.Address.Street}",
+            return _mapper.Map<Member, MemberDetailsViewModel>(member);
+        }
 
-                PlanName = membership?.Plan?.Name,
+        public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
+        {
+            var isOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-16));
+            if (!isOldEnough)
+                return false;
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email))
+                return false;
+            if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone))
+                return false;
 
-                MembershipStartDate = membership?.StartDate.ToShortDateString(),
-
-                MembershipEndDate = membership?.EndDate.ToShortDateString(),
-
-                MembershipStatus = membership?.status.ToString()
-            };
-
-            return memberDetailsToReturn;
+            var member = _mapper.Map<Member>(model);
+            var result = await _memberRepository.AddAsync(member, ct);
+            return result > 0;
         }
     }
 }

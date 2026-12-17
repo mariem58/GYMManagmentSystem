@@ -1,4 +1,5 @@
 ﻿using GYMManagmentSystem.Entities;
+using System.Linq.Expressions;
 
 namespace GYMManagmentSystem.Repoditeris.Contract
 {
@@ -8,7 +9,8 @@ namespace GYMManagmentSystem.Repoditeris.Contract
 
         Task<Member?> GetMemberByIdWithCurrentOrUpcomingMembershipAsync(int id,DateTime now, CancellationToken ct = default);
 
-
+        Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct=default);
+        Task<int> AddAsync(Member member,CancellationToken ct=default);
     }
 
 
