@@ -18,15 +18,21 @@ namespace GYMManagmentSystem.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details([FromRoute] int id,DateTime now, CancellationToken ct)
+        public async Task<IActionResult> Details(
+     int id,
+     CancellationToken ct)
         {
-            var Now = DateTime.UtcNow;
-            var memberDetailsToReturn = await _memberService.GetMemberDetailsWithPlan(id, Now,ct);
+            var now = DateTime.UtcNow;
+
+            var memberDetailsToReturn =
+                await _memberService.GetMemberDetailsWithPlan(id, now, ct);
+
             if (memberDetailsToReturn is null)
             {
                 TempData["ErrorMessage"] = "Member Not Found";
                 return RedirectToAction(nameof(Index));
             }
+
             return View(memberDetailsToReturn);
         }
     }

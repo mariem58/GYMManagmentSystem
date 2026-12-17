@@ -67,11 +67,38 @@
                             </td>
                             <td>@member.Phone</td>
                             <td>@member.Gender</td>
-                            <td class="actions">
-                                <a class="icon-btn" asp-action="Details" asp-route-id="@member.Id" title="View"><i class="bi bi-eye"></i></a>
-                                <a class="icon-btn" asp-action="Edit" asp-route-id="@member.Id" title="Edit"><i class="bi bi-pencil"></i></a>
-                                <a class="icon-btn danger" asp-action="Delete" asp-route-id="@member.Id" title="Delete"><i class="bi bi-trash3"></i></a>
-                            </td>
+                            
+<td class="actions">
+
+    <!-- View Member Details -->
+    <a class="icon-btn"
+       asp-controller="Member"
+       asp-action="Details"
+       asp-route-id="@member.Id"
+       title="View Details">
+        <i class="bi bi-eye"></i>
+    </a>
+
+    <!-- Edit Member -->
+    <a class="icon-btn"
+       asp-controller="Member"
+       asp-action="Edit"
+       asp-route-id="@member.Id"
+       title="Edit Member">
+        <i class="bi bi-pencil"></i>
+    </a>
+
+    <!-- Delete Member -->
+    <a class="icon-btn danger"
+       asp-controller="Member"
+       asp-action="Delete"
+       asp-route-id="@member.Id"
+       title="Delete Member">
+        <i class="bi bi-trash3"></i>
+    </a>
+
+</td>
+
                         </tr>
                     }
                 </tbody>
