@@ -11,6 +11,8 @@ namespace GYMManagmentSystem.Repoditeris.Contract
 
         Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct=default);
         Task<int> AddAsync(Member member,CancellationToken ct=default);
+
+        Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate,bool traking=false,CancellationToken ct=default);
     }
 
 

@@ -4,9 +4,11 @@ namespace GYMManagmentSystem.Services.Contract
 {
     public interface IMemberService
     {
-        Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct=default);
-        Task<MemberDetailsViewModel?> GetMemberDetailsWithPlan(int id,DateTime now,CancellationToken ct=default);
+        Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default);
+        Task<MemberDetailsViewModel?> GetMemberDetailsWithPlan(int id, DateTime now, CancellationToken ct = default);
 
-        Task<bool> CreateMemberAsync(CreateMemberViewModel member,CancellationToken ct=default);
+        Task<bool> CreateMemberAsync(CreateMemberViewModel member, CancellationToken ct = default);
+
+        Task<UpdateMemberViewModel?> GetMemberToUpdate(int id, CancellationToken ct = default);
     }
 }

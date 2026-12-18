@@ -63,5 +63,14 @@ namespace GYMManagmentSystem.Services
             var result = await _memberRepository.AddAsync(member, ct);
             return result > 0;
         }
+
+        public async Task<UpdateMemberViewModel?> GetMemberToUpdate(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id);
+            if (member is null)
+                return null;
+
+            return _mapper.Map<UpdateMemberViewModel>(member);
+        }
     }
 }

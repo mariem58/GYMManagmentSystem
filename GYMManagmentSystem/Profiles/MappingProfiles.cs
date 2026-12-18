@@ -34,6 +34,11 @@ namespace GYMManagmentSystem.Profiles
                     Street = src.Street,
                     City = src.City,
                 }));
+
+            CreateMap<Member, UpdateMemberViewModel>()
+                .ForMember(dest => dest.BuildingNumber, options => options.MapFrom(src => src.Address.BuildingNumber))
+                .ForMember(dest => dest.City, options => options.MapFrom(src => src.Address.City))
+                .ForMember(dest => dest.Street, options => options.MapFrom(src => src.Address.Street));
         }
     }
 }
