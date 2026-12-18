@@ -67,5 +67,54 @@ namespace GYMManagmentSystem.Controllers
             return View(member);
 
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id,UpdateMemberViewModel model, CancellationToken ct)
+        {
+            if(!ModelState.IsValid)
+                return View(model);
+            var result=await _memberService.UpdateMemberAsync(id,model,ct);
+            if(!result)
+            {
+                ModelState.AddModelError("", "Member Cannot be Edit");
+                return View(model);
+            }
+            TempData["SuccessMessage"] = "Member Updated Successfully";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken ct)
+        {
+            var now = DateTime.UtcNow;
+
+            var member = await _memberService.GetMemberDetailsWithPlan(id, now, ct);
+
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member Not Found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(member);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ActionName("Delete")] 
+        public async Task<IActionResult> DeleteConfirmed(
+            [FromRoute] int id,
+            CancellationToken ct)
+        {
+            var result = await _memberService.RemoveMemberAsync(id, ct);
+
+            if (!result)
+                TempData["ErrorMessage"] = "Failed To Delete Member";
+            else
+                TempData["SuccessMessage"] = "Member Deleted Successfully";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

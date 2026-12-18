@@ -13,6 +13,11 @@ namespace GYMManagmentSystem.Repoditeris.Contract
         Task<int> AddAsync(Member member,CancellationToken ct=default);
 
         Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate,bool traking=false,CancellationToken ct=default);
+        Task<int> UpdateMemberAsync(CancellationToken ct = default);
+
+        Task<int> DeleteAsync(Member member, CancellationToken ct = default);
+
+
     }
 
 

@@ -49,12 +49,35 @@ namespace GYMManagmentSystem.Repositories
         public async Task<int> AddAsync(Member member, CancellationToken ct = default)
         {
             _dbContext.Members.Add(member);
-            return await _dbContext.SaveChangesAsync();
+            return await SaveAllAsync();
         }
 
         public async Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate, bool traking = false, CancellationToken ct = default)
         {
             return await (traking ?_dbContext.Members.FirstOrDefaultAsync(predicate, ct): _dbContext.Members.AsNoTracking().FirstOrDefaultAsync(predicate, ct));
+        }
+
+        public async Task<int> UpdateMemberAsync(CancellationToken ct = default)
+        {
+            return await SaveAllAsync();
+        }
+
+        private async Task<int> SaveAllAsync()
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync();
+            }catch(DbUpdateException ex)
+            {
+                Console.WriteLine(ex);
+                return 0;
+            }
+        }
+
+        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Remove(member);
+            return await SaveAllAsync();
         }
     }
 }

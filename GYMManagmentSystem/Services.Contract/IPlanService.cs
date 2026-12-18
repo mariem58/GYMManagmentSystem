@@ -11,5 +11,6 @@ namespace GYMManagmentSystem.Services.Contract
         Task<bool> UpdatePlanAsync(int id, UpdatePlanViewModel updatePlan, CancellationToken ct=default);
 
         Task<bool> ToggleActivationAsync(int id,CancellationToken ct=default);
+      
     }
 }
