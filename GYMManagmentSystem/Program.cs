@@ -1,4 +1,6 @@
 using GYMManagmentSystem.Context;
+using GYMManagmentSystem.DataSeeding;
+using GYMManagmentSystem.Extensions;
 using GYMManagmentSystem.Profiles;
 using GYMManagmentSystem.Repoditeris.Contract;
 using GYMManagmentSystem.Repositories;
@@ -12,7 +14,7 @@ namespace GYMManagmentSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -29,9 +31,10 @@ namespace GYMManagmentSystem
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfiles()));
-            var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+
+            var app = builder.Build();
+           await app.MigrationAndSeedAsync();
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
